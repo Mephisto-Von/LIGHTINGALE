@@ -49,8 +49,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
+      # The ubuntu-latest runner ships with the Android SDK preinstalled
+      # (ANDROID_HOME=/usr/local/lib/android/sdk); no setup-android step needed.
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Codec golden-vector unit tests
