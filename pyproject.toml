@@ -1,8 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lightingale-protocol"
+version = "1.0.0"
+description = "LIGHTINGALE protocol v1 reference codec (SOS/ACK/HEARTBEAT/CANCEL frames)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "BSL-1.0" }
+authors = [{ name = "Hamza Abdul Karim" }]
+keywords = ["lora", "emergency", "sos", "offline", "protocol"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: Boost Software License 1.0 (BSL-1.0)",
+  "Topic :: Communications :: Ham Radio",
+]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Mephisto-Von/LIGHTINGALE"
+
+[tool.setuptools]
+packages = ["lg_protocol"]
+
+[tool.setuptools.package-data]
+lg_protocol = ["vectors.json"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["lg_protocol", "backend/tests", "simulation/tests"]
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-q"
 filterwarnings = [
-    "ignore::DeprecationWarning",
+  "ignore::DeprecationWarning",
 ]

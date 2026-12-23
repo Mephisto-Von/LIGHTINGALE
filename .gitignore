@@ -5,6 +5,9 @@ __pycache__/
 .venv/
 venv/
 build/
+dist/
+dist-test/
+*.egg-info/
 
 # Local data and databases
 backend/data/*.db

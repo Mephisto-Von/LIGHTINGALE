@@ -1,0 +1,129 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (default: current ref name)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  python-wheel:
+    name: Python wheel (lightingale-protocol)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - name: Install the wheel and run the codec test from site-packages
+        run: |
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP" && python -c "
+          import lg_protocol as p
+          f = p.encode_sos(msg_id=0x1234, device_id=p.id_from_seed('hamza'), need=p.Need.MEDICAL,
+                           latitude=24.8607, longitude=67.0011, timestamp=1766555034,
+                           battery=23, accuracy=14, text='insulin')
+          assert p.decode_sos(f).need is p.Need.MEDICAL
+          assert p.decode_sos(f).text == 'insulin'
+          print('wheel OK:', len(f), 'bytes, protocol v' + str(p.PROTOCOL_VERSION))
+          "
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/*
+          if-no-files-found: error
+
+  android-apk:
+    name: Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+      - name: Assemble debug APK
+        working-directory: android
+        run: ./gradlew :app:assembleDebug --no-daemon
+      - name: Rename APK with the tag
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+             "out/lightingale-sos-${GITHUB_REF_NAME}-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+  firmware:
+    name: Firmware binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install platformio
+      - name: Build dongle
+        run: pio run -d firmware/dongle -e heltec_wifi_lora_32_V3
+      - name: Build relay
+        run: |
+          cp firmware/relay/include/secrets.example.h firmware/relay/include/secrets.h
+          pio run -d firmware/relay -e heltec_wifi_lora_32_V3
+      - name: Collect binaries
+        run: |
+          mkdir -p out
+          cp firmware/dongle/.pio/build/heltec_wifi_lora_32_V3/firmware.bin \
+             "out/lightingale-dongle-${GITHUB_REF_NAME}.bin"
+          cp firmware/dongle/.pio/build/heltec_wifi_lora_32_V3/firmware.elf \
+             "out/lightingale-dongle-${GITHUB_REF_NAME}.elf"
+          cp firmware/relay/.pio/build/heltec_wifi_lora_32_V3/firmware.bin \
+             "out/lightingale-relay-${GITHUB_REF_NAME}.bin"
+          cp firmware/relay/.pio/build/heltec_wifi_lora_32_V3/firmware.elf \
+             "out/lightingale-relay-${GITHUB_REF_NAME}.elf"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [python-wheel, android-apk, firmware]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download all build outputs
+        uses: actions/download-artifact@v4
+        with:
+          path: dist-all
+          merge-multiple: true
+      - name: List assets
+        run: ls -l dist-all
+      - name: Create release with assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist-all/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "LIGHTINGALE ${GITHUB_REF_NAME}" \
+            --notes-file docs/release-notes/${GITHUB_REF_NAME}.md \
+            --verify-tag

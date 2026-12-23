@@ -26,6 +26,20 @@ No cellular network, no internet on the phone, no internet at the sender.
 | `scripts/demo.py` | End-to-end virtual demo and smoke test |
 | `docs/` | Architecture, protocol tables, BOM, field test, pilot, paper draft |
 
+## Download a build
+
+The [latest release](https://github.com/Mephisto-Von/LIGHTINGALE/releases/latest)
+holds ready-made packages, built by `.github/workflows/release.yml`:
+
+| Package | Use |
+| --- | --- |
+| `lightingale_protocol-*.whl` / `.tar.gz` | Python protocol codec: `pip install lightingale_protocol-1.0.0-py3-none-any.whl` |
+| `lightingale-sos-*-debug.apk` | Android SOS app (debug key, test use only) |
+| `lightingale-dongle-*.bin` / `.elf` | Dongle firmware for Heltec WiFi LoRa 32 V3 |
+| `lightingale-relay-*.bin` / `.elf` | Relay firmware for the same board |
+
+See `CHANGELOG.md` for what changed in each version.
+
 ## Quickstart (dashboard + backend)
 
 ```bash
