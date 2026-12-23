@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Lightingale" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/petrol_deep</item>
+        <item name="android:navigationBarColor">@color/petrol_deep</item>
+        <item name="android:windowBackground">@color/petrol_deep</item>
+    </style>
+</resources>

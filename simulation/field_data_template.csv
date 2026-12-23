@@ -1,0 +1,22 @@
+# LIGHTINGALE field range-test log — REAL MEASUREMENTS
+# One row per SOS button press. Copy this file to a new name, e.g. field_log_2026-08-01.csv,
+# and fill it during the test described in docs/field-test-protocol.md.
+# Lines starting with "#" and blank lines are ignored. UTF-8 encoding.
+#
+# Columns:
+#   timestamp       ISO-8601 date/time of the press (e.g. 2026-08-01T09:12:05+05:00)
+#   site            test site name (e.g. "Quetta-Taftan km 12")
+#   environment     open_desert | scrub_dunes | village_walls (or your own label)
+#   distance_m      horizontal press-to-relay distance in metres (> 0)
+#   test_id         group/sequence label for the press (e.g. "T-100-03")
+#   delivered       1 if the phone showed the DELIVERED_TO_RESCUE ACK, else 0
+#   attempts        number of SOS transmissions until ACK (1..3); blank if unknown/undelivered
+#   rssi_dbm        RSSI reported by the relay for this press (dBm); blank if not logged
+#   snr_db          SNR reported by the relay for this press (dB); blank if not logged
+#   delivery_time_s press-to-delivered-ACK time in seconds (stopwatch or backend timestamp); blank if not recorded
+#   operator        person recording the row
+#   notes           terrain, antenna height, weather, failures, anything unusual
+#
+# The template below has NO data rows on purpose. Import only real measurements:
+#   python simulation/ingest_field_data.py field_log_YYYY-MM-DD.csv
+timestamp,site,environment,distance_m,test_id,delivered,attempts,rssi_dbm,snr_db,delivery_time_s,operator,notes

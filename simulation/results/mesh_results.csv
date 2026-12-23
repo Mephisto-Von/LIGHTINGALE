@@ -1,0 +1,7 @@
+data_kind,scenario,label,environment,relays,events,delivered_events,delivery_ratio,median_latency_s,p95_latency_s,mean_latency_s,median_radio_ack_s,mean_receivers,duplicate_share,backhaul_uptime_measured,seed
+simulated-model,no_relay,No relay (phone only),open_desert,0,1500,0,0.000000,,,,,0.000000,0.000000,,20260723
+simulated-model,one_relay_scrub,1 relay at centre,scrub_dunes,1,1500,1400,0.933333,1.664048,1.664048,1.882619,0.664048,1.000000,0.000000,1.000000,20268642
+simulated-model,two_relays_scrub,2 relays (E-W),scrub_dunes,2,1500,1492,0.994667,1.664048,1.664048,1.708284,0.664048,1.703083,0.703083,1.000000,20276561
+simulated-model,five_relays_scrub,5 relays,scrub_dunes,5,1500,1500,1.000000,1.664048,1.664048,1.664048,0.664048,3.762667,2.762667,1.000000,20284480
+simulated-model,five_relays_open,5 relays (open desert),open_desert,5,1500,1500,1.000000,1.664048,1.664048,1.664048,0.664048,5.000000,4.000000,1.000000,20292399
+simulated-model,five_relays_outages,5 relays + uplink outages,scrub_dunes,5,1500,1500,1.000000,1.664048,1.664048,6.198971,0.664048,3.768667,2.768667,0.857629,20300318

@@ -1,0 +1,1 @@
+"""LIGHTINGALE backend package."""

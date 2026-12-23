@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lantern with a radio signal: "a light that reaches help". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Lantern handle -->
+    <path
+        android:fillColor="#F2D8A7"
+        android:pathData="M54,26c-5.5,0 -10,4.5 -10,10h4c0,-3.3 2.7,-6 6,-6s6,2.7 6,6h4c0,-5.5 -4.5,-10 -10,-10z" />
+
+    <!-- Lantern body -->
+    <path
+        android:fillColor="#F2D8A7"
+        android:pathData="M38,38h32v6H38zM38,72h32v6H38z" />
+    <path
+        android:fillColor="#FFB020"
+        android:pathData="M41,45h26v26H41z" />
+
+    <!-- Signal arcs -->
+    <path
+        android:fillColor="#57BE93"
+        android:pathData="M74,40l3.4,-2.2c4.9,7.6 4.9,17.4 0,25l-3.4,-2.2c4,-6.2 4,-14.4 0,-20.6z" />
+    <path
+        android:fillColor="#57BE93"
+        android:pathData="M80,34l3.4,-2.2c7.4,11.5 7.4,26.5 0,38l-3.4,-2.2c6.5,-10.1 6.5,-23.5 0,-33.6z" />
+</vector>

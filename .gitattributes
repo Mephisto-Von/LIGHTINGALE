@@ -1,0 +1,10 @@
+* text=auto
+
+# Gradle wrapper and shell scripts must keep LF and (for gradlew) the exec bit.
+android/gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.woff2 binary
+*.jar binary
+*.pdf binary

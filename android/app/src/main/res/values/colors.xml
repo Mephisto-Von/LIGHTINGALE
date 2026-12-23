@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Desert-dusk palette, shared with the rescue console dashboard. -->
+    <color name="petrol_deep">#081E25</color>
+    <color name="petrol">#0B2B33</color>
+    <color name="sand">#F2D8A7</color>
+    <color name="amber">#FFB020</color>
+    <color name="vermilion">#F0603C</color>
+    <color name="green">#57BE93</color>
+    <color name="ic_launcher_background">#0B2B33</color>
+</resources>

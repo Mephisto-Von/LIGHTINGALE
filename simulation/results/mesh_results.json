@@ -1,0 +1,266 @@
+{
+  "data_kind": "simulated-model",
+  "notice": "SIMULATED MODEL OUTPUT — not field data. Events are placed uniformly in a 20 x 20 km area over 24 h and evaluated with simulation/link_model.py and an alternating-renewal backhaul outage model. See assumptions per scenario.",
+  "generated_at": "2026-12-23T12:03:12+00:00",
+  "events_per_scenario": 1500,
+  "seed": 20260723,
+  "results": [
+    {
+      "data_kind": "simulated-model",
+      "scenario": "no_relay",
+      "label": "No relay (phone only)",
+      "environment": "open_desert",
+      "relays": 0,
+      "relay_positions_km": [],
+      "events": 1500,
+      "delivered_events": 0,
+      "delivery_ratio": 0.0,
+      "median_latency_s": null,
+      "p95_latency_s": null,
+      "mean_latency_s": null,
+      "median_radio_ack_s": null,
+      "mean_receivers": 0.0,
+      "duplicate_share": 0.0,
+      "backhaul_uptime_measured": null,
+      "seed": 20260723,
+      "assumptions": {
+        "area_km": 20.0,
+        "horizon_s": 86400.0,
+        "attempts": 3,
+        "sos_airtime_s": 0.328704,
+        "ack_airtime_s": 0.18534399999999998,
+        "backend_post_s": 1.0,
+        "backhaul_mean_up_s": null,
+        "backhaul_mean_down_s": null,
+        "flush_max_wait_s": 0.0
+      }
+    },
+    {
+      "data_kind": "simulated-model",
+      "scenario": "one_relay_scrub",
+      "label": "1 relay at centre",
+      "environment": "scrub_dunes",
+      "relays": 1,
+      "relay_positions_km": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "events": 1500,
+      "delivered_events": 1400,
+      "delivery_ratio": 0.9333333333333333,
+      "median_latency_s": 1.664048,
+      "p95_latency_s": 1.664048,
+      "mean_latency_s": 1.8826194285714284,
+      "median_radio_ack_s": 0.664048,
+      "mean_receivers": 1.0,
+      "duplicate_share": 0.0,
+      "backhaul_uptime_measured": 1.0,
+      "seed": 20268642,
+      "assumptions": {
+        "area_km": 20.0,
+        "horizon_s": 86400.0,
+        "attempts": 3,
+        "sos_airtime_s": 0.328704,
+        "ack_airtime_s": 0.18534399999999998,
+        "backend_post_s": 1.0,
+        "backhaul_mean_up_s": null,
+        "backhaul_mean_down_s": null,
+        "flush_max_wait_s": 0.0
+      }
+    },
+    {
+      "data_kind": "simulated-model",
+      "scenario": "two_relays_scrub",
+      "label": "2 relays (E-W)",
+      "environment": "scrub_dunes",
+      "relays": 2,
+      "relay_positions_km": [
+        [
+          -4.5,
+          0.0
+        ],
+        [
+          4.5,
+          0.0
+        ]
+      ],
+      "events": 1500,
+      "delivered_events": 1492,
+      "delivery_ratio": 0.9946666666666667,
+      "median_latency_s": 1.664048,
+      "p95_latency_s": 1.664048,
+      "mean_latency_s": 1.7082839249329758,
+      "median_radio_ack_s": 0.664048,
+      "mean_receivers": 1.7030831099195711,
+      "duplicate_share": 0.703083109919571,
+      "backhaul_uptime_measured": 1.0,
+      "seed": 20276561,
+      "assumptions": {
+        "area_km": 20.0,
+        "horizon_s": 86400.0,
+        "attempts": 3,
+        "sos_airtime_s": 0.328704,
+        "ack_airtime_s": 0.18534399999999998,
+        "backend_post_s": 1.0,
+        "backhaul_mean_up_s": null,
+        "backhaul_mean_down_s": null,
+        "flush_max_wait_s": 0.0
+      }
+    },
+    {
+      "data_kind": "simulated-model",
+      "scenario": "five_relays_scrub",
+      "label": "5 relays",
+      "environment": "scrub_dunes",
+      "relays": 5,
+      "relay_positions_km": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -6.0,
+          -6.0
+        ],
+        [
+          6.0,
+          -6.0
+        ],
+        [
+          -6.0,
+          6.0
+        ],
+        [
+          6.0,
+          6.0
+        ]
+      ],
+      "events": 1500,
+      "delivered_events": 1500,
+      "delivery_ratio": 1.0,
+      "median_latency_s": 1.664048,
+      "p95_latency_s": 1.664048,
+      "mean_latency_s": 1.664048,
+      "median_radio_ack_s": 0.664048,
+      "mean_receivers": 3.7626666666666666,
+      "duplicate_share": 2.7626666666666666,
+      "backhaul_uptime_measured": 1.0,
+      "seed": 20284480,
+      "assumptions": {
+        "area_km": 20.0,
+        "horizon_s": 86400.0,
+        "attempts": 3,
+        "sos_airtime_s": 0.328704,
+        "ack_airtime_s": 0.18534399999999998,
+        "backend_post_s": 1.0,
+        "backhaul_mean_up_s": null,
+        "backhaul_mean_down_s": null,
+        "flush_max_wait_s": 0.0
+      }
+    },
+    {
+      "data_kind": "simulated-model",
+      "scenario": "five_relays_open",
+      "label": "5 relays (open desert)",
+      "environment": "open_desert",
+      "relays": 5,
+      "relay_positions_km": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -6.0,
+          -6.0
+        ],
+        [
+          6.0,
+          -6.0
+        ],
+        [
+          -6.0,
+          6.0
+        ],
+        [
+          6.0,
+          6.0
+        ]
+      ],
+      "events": 1500,
+      "delivered_events": 1500,
+      "delivery_ratio": 1.0,
+      "median_latency_s": 1.664048,
+      "p95_latency_s": 1.664048,
+      "mean_latency_s": 1.664048,
+      "median_radio_ack_s": 0.664048,
+      "mean_receivers": 5.0,
+      "duplicate_share": 4.0,
+      "backhaul_uptime_measured": 1.0,
+      "seed": 20292399,
+      "assumptions": {
+        "area_km": 20.0,
+        "horizon_s": 86400.0,
+        "attempts": 3,
+        "sos_airtime_s": 0.328704,
+        "ack_airtime_s": 0.18534399999999998,
+        "backend_post_s": 1.0,
+        "backhaul_mean_up_s": null,
+        "backhaul_mean_down_s": null,
+        "flush_max_wait_s": 0.0
+      }
+    },
+    {
+      "data_kind": "simulated-model",
+      "scenario": "five_relays_outages",
+      "label": "5 relays + uplink outages",
+      "environment": "scrub_dunes",
+      "relays": 5,
+      "relay_positions_km": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -6.0,
+          -6.0
+        ],
+        [
+          6.0,
+          -6.0
+        ],
+        [
+          -6.0,
+          6.0
+        ],
+        [
+          6.0,
+          6.0
+        ]
+      ],
+      "events": 1500,
+      "delivered_events": 1500,
+      "delivery_ratio": 1.0,
+      "median_latency_s": 1.664048,
+      "p95_latency_s": 1.664048,
+      "mean_latency_s": 6.198970652712791,
+      "median_radio_ack_s": 0.664048,
+      "mean_receivers": 3.768666666666667,
+      "duplicate_share": 2.768666666666667,
+      "backhaul_uptime_measured": 0.8576285912992265,
+      "seed": 20300318,
+      "assumptions": {
+        "area_km": 20.0,
+        "horizon_s": 86400.0,
+        "attempts": 3,
+        "sos_airtime_s": 0.328704,
+        "ack_airtime_s": 0.18534399999999998,
+        "backend_post_s": 1.0,
+        "backhaul_mean_up_s": 6600.0,
+        "backhaul_mean_down_s": 840.0,
+        "flush_max_wait_s": 10.0
+      }
+    }
+  ]
+}

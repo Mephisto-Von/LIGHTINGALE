@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#081E25">
+  <meta name="application-name" content="Lightingale">
+  <meta name="description" content="LIGHTINGALE offline emergency messaging — rescue operations console for LoRa relay SOS traffic.">
+  <title>Lightingale · Rescue Operations Console</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%230F3540'/%3E%3Ccircle cx='24' cy='24' r='3.4' fill='%23FFB020'/%3E%3Cpath d='M15.5 17.5a11.5 11.5 0 0 0 0 13M32.5 17.5a11.5 11.5 0 0 1 0 13' fill='none' stroke='%23FFB020' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10 12.5a19 19 0 0 0 0 23M38 12.5a19 19 0 0 1 0 23' fill='none' stroke='%23F2D8A7' stroke-width='2.4' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#queuePane">Skip to alert queue</a>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="1" y="1" width="46" height="46" rx="14" fill="#0F3540" stroke="rgba(242,216,167,.26)"/>
+          <circle cx="24" cy="24" r="3.4" fill="#FFB020"/>
+          <path d="M15.5 17.5a11.5 11.5 0 0 0 0 13M32.5 17.5a11.5 11.5 0 0 1 0 13" fill="none" stroke="#FFB020" stroke-width="3" stroke-linecap="round"/>
+          <path d="M10 12.5a19 19 0 0 0 0 23M38 12.5a19 19 0 0 1 0 23" fill="none" stroke="#F2D8A7" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+        </svg>
+        <div class="brand-text">
+          <h1>LIGHTINGALE</h1>
+          <p>Offline emergency relay · Rescue console</p>
+        </div>
+      </div>
+
+      <div class="corridor-chip" title="Planned pilot corridor from the LIGHTINGALE proposal — not a live deployment">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c2.5-5 4.5-8 7-9s4-2 7-6"/><circle cx="5" cy="19" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="4" r="1.8" fill="currentColor" stroke="none"/></svg>
+        <span class="corridor-tag">Pilot corridor</span>
+        <span class="corridor-route">N-40 · Quetta → Taftan</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="live-pill" id="livePill" data-state="connecting" role="status" aria-live="polite" title="Dashboard connection to the relay bridge">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="liveText">Connecting</span>
+        </div>
+
+        <div class="clock" aria-label="Pakistan Standard Time, UTC+5">
+          <span class="clock-time" id="clockTime">--:--:--</span>
+          <span class="clock-date" id="clockDate">PKT · UTC+5</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-ghost demo-only" id="seedBtn" data-action="seed" type="button" title="Load the simulated demo incident set. Real alerts are preserved.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
+            <span id="seedBtnLabel">Load demo</span>
+          </button>
+
+          <div class="sim-wrap" id="simWrap">
+            <button class="btn btn-primary demo-only" id="simToggle" data-action="toggle-sim" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="simPopover">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 8.5M19.5 4v4.5H15"/><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15.5M4.5 20v-4.5H9"/></svg>
+              <span>Simulate SOS</span>
+            </button>
+
+            <div class="popover" id="simPopover" role="dialog" aria-modal="false" aria-labelledby="simTitle" hidden>
+              <div class="popover-head">
+                <div>
+                  <p class="eyebrow">Demo tool</p>
+                  <h3 id="simTitle">Simulate an incoming SOS</h3>
+                </div>
+                <button class="pop-close" data-action="close-sim" type="button" aria-label="Close simulate SOS panel">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                </button>
+              </div>
+              <p class="popover-desc">Injects a simulated phone frame through the real relay ingest path: decode, deduplicate, ACK and live push to this console.</p>
+              <form id="simForm" novalidate>
+                <fieldset class="sim-fieldset">
+                  <legend>Scenario</legend>
+                  <div class="scenario-grid" id="scenarioGrid"></div>
+                </fieldset>
+                <label class="field-label" for="simText">Custom message <span>optional · UTF-8 clipped to 21 bytes</span></label>
+                <input class="text-input" id="simText" name="text" type="text" maxlength="80" placeholder="e.g. Insulin finished — 2 people" autocomplete="off">
+                <div class="sim-bytehint" id="simByteHint">0 / 21 bytes</div>
+                <button class="btn btn-primary btn-block" type="submit" id="simSubmit">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5L11 13M21.5 2.5l-6.8 19-3.7-8.5-8.5-3.7z"/></svg>
+                  <span>Transmit simulated SOS</span>
+                </button>
+              </form>
+              <p class="popover-foot">Simulated traffic is tagged <b>SIM</b> in the console and is not field evidence.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats-bar" aria-label="Operations summary">
+      <article class="stat">
+        <div class="stat-copy">
+          <p class="stat-label">Active SOS</p>
+          <p class="stat-value" id="statActive">—</p>
+          <p class="stat-sub" id="statActiveSub">Awaiting resolution</p>
+        </div>
+        <span class="stat-icon tone-amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg>
+        </span>
+      </article>
+      <article class="stat">
+        <div class="stat-copy">
+          <p class="stat-label">Critical now</p>
+          <p class="stat-value" id="statCritical">—</p>
+          <p class="stat-sub">Medical · fire · safety</p>
+        </div>
+        <span class="stat-icon tone-vermilion" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 9.5v5M12 17.5h.01"/></svg>
+        </span>
+      </article>
+      <article class="stat">
+        <div class="stat-copy">
+          <p class="stat-label">Resolved</p>
+          <p class="stat-value" id="statResolved">—</p>
+          <p class="stat-sub">Rescued or closed</p>
+        </div>
+        <span class="stat-icon tone-green" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-3.6-7.5-10.2V5.8L12 3l7.5 2.8v5C19.5 17.4 12 21 12 21z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg>
+        </span>
+      </article>
+      <article class="stat">
+        <div class="stat-copy">
+          <p class="stat-label">Relays online</p>
+          <p class="stat-value" id="statRelays">—</p>
+          <p class="stat-sub" id="statRelaysSub">Internet bridges</p>
+        </div>
+        <span class="stat-icon tone-blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21V11M8.5 21l3.5-7 3.5 7"/><circle cx="12" cy="9.8" r="1.9"/><path d="M7.8 7.8a5.5 5.5 0 0 1 0-5.2M16.2 2.6a5.5 5.5 0 0 1 0 5.2"/></svg>
+        </span>
+      </article>
+      <article class="stat">
+        <div class="stat-copy">
+          <p class="stat-label">Dedup suppressed</p>
+          <p class="stat-value" id="statDuplicates">—</p>
+          <p class="stat-sub" id="statDuplicatesSub">Mesh echoes merged</p>
+        </div>
+        <span class="stat-icon tone-sand" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        </span>
+      </article>
+    </section>
+
+    <main class="workspace">
+      <section class="pane queue-pane" id="queuePane" aria-labelledby="queueTitle">
+        <div class="pane-head">
+          <div>
+            <p class="eyebrow">Incoming SOS</p>
+            <h2 class="pane-title" id="queueTitle">Alert queue</h2>
+          </div>
+          <span class="count-pill" id="queueCount" title="Alerts in the current view">0</span>
+        </div>
+
+        <div class="queue-tabs" role="tablist" aria-label="Filter alerts">
+          <button class="queue-tab is-active" role="tab" aria-selected="true" data-filter="active" type="button">Active <span id="tabCountActive">0</span></button>
+          <button class="queue-tab" role="tab" aria-selected="false" data-filter="all" type="button">All <span id="tabCountAll">0</span></button>
+          <button class="queue-tab" role="tab" aria-selected="false" data-filter="resolved" type="button">Resolved <span id="tabCountResolved">0</span></button>
+        </div>
+
+        <div class="queue-list" id="queueList" aria-label="SOS alerts">
+          <div class="loading-card">Opening radio log…</div>
+        </div>
+
+        <div class="pane-foot">
+          <span class="sim-note"><i class="sim-key">SIM</i> marks dashboard-injected demo traffic.</span>
+        </div>
+      </section>
+
+      <section class="pane map-pane" id="mapPane" aria-labelledby="mapTitle">
+        <div class="pane-head map-head">
+          <div>
+            <p class="eyebrow">Pakistan · 433 MHz LoRa</p>
+            <h2 class="pane-title" id="mapTitle">Operations map</h2>
+          </div>
+          <span class="map-mode"><i aria-hidden="true"></i>Offline vector</span>
+        </div>
+
+        <div class="map-stage" id="mapStage">
+          <svg id="mapSvg" viewBox="0 0 1000 780" role="img" aria-label="Offline map of Pakistan showing active SOS alerts and relay stations" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <radialGradient id="oceanGlow" cx="50%" cy="8%" r="90%">
+                <stop offset="0%" stop-color="#154955"/>
+                <stop offset="55%" stop-color="#0B2B34"/>
+                <stop offset="100%" stop-color="#071B22"/>
+              </radialGradient>
+              <linearGradient id="pakFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1D525D"/>
+                <stop offset="55%" stop-color="#143F49"/>
+                <stop offset="100%" stop-color="#0E3039"/>
+              </linearGradient>
+              <filter id="pakShadow" x="-12%" y="-12%" width="124%" height="124%">
+                <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#020B0E" flood-opacity="0.5"/>
+              </filter>
+            </defs>
+            <rect x="0" y="0" width="1000" height="780" fill="url(#oceanGlow)"/>
+            <g id="mapViewport">
+              <g id="graticule"></g>
+              <g id="countries"></g>
+              <g id="corridor"></g>
+              <g id="markerLayer"></g>
+            </g>
+            <g id="edgeLabels"></g>
+          </svg>
+
+          <div class="map-status" id="mapStatus">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="mapStatusText">Loading offline map…</span>
+          </div>
+
+          <div class="map-controls" role="group" aria-label="Map controls">
+            <button class="map-ctrl" data-action="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button class="map-ctrl" data-action="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button class="map-ctrl" data-action="zoom-reset" type="button" aria-label="Reset map view" title="Reset map view">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 2v3.4M12 18.6V22M2 12h3.4M18.6 12H22"/></svg>
+            </button>
+          </div>
+
+          <div class="map-hint" aria-hidden="true">Drag to pan · scroll to zoom</div>
+        </div>
+
+        <div class="map-foot">
+          <div class="legend" aria-label="Map legend">
+            <span class="legend-item"><i class="lg-dot pri-critical"></i>Critical</span>
+            <span class="legend-item"><i class="lg-dot pri-high"></i>High</span>
+            <span class="legend-item"><i class="lg-dot pri-medium"></i>Medium</span>
+            <span class="legend-item"><i class="lg-diamond online"></i>Relay online</span>
+            <span class="legend-item"><i class="lg-diamond offline"></i>Relay offline</span>
+            <span class="legend-item"><i class="lg-dash"></i>N-40 corridor <em>planned</em></span>
+          </div>
+          <p class="map-credit">Custom offline SVG · Natural Earth 1:50m</p>
+        </div>
+      </section>
+
+      <section class="pane detail-pane" id="detailPane" aria-labelledby="detailTitle">
+        <div class="pane-head">
+          <div>
+            <p class="eyebrow">Triage desk</p>
+            <h2 class="pane-title" id="detailTitle">Alert detail</h2>
+          </div>
+          <span class="detail-id" id="detailId"></span>
+        </div>
+
+        <div class="detail-scroll" id="detailScroll">
+          <div id="detailContent">
+            <div class="empty-detail">
+              <div class="empty-glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg>
+              </div>
+              <h3>Loading console…</h3>
+              <p>Fetching alerts, relay health and bridge status.</p>
+            </div>
+          </div>
+
+          <section class="network-card" aria-labelledby="networkTitle">
+            <div class="network-head">
+              <div>
+                <p class="eyebrow">Field network</p>
+                <h3 id="networkTitle">Relays &amp; dongles</h3>
+              </div>
+              <span class="count-pill subtle" id="networkCount">0</span>
+            </div>
+            <div id="networkContent" class="network-list">
+              <div class="loading-row">Reading node telemetry…</div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <div class="fatal" id="fatal" hidden role="alertdialog" aria-modal="true" aria-labelledby="fatalTitle">
+    <div class="fatal-card">
+      <div class="fatal-glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 9.5v5M12 17.5h.01"/></svg>
+      </div>
+      <h2 id="fatalTitle">Bridge unreachable</h2>
+      <p id="fatalText">The console could not reach the LIGHTINGALE bridge API. Check that the FastAPI server is running, then retry.</p>
+      <button class="btn btn-primary" data-action="retry" type="button">Retry connection</button>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">LIGHTINGALE rescue console needs JavaScript enabled. The bridge API remains available at <code>/api/v1/health</code>.</div>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

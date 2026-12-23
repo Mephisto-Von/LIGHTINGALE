@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  protocol-backend-simulation:
+    name: Protocol, backend, simulation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt numpy matplotlib
+
+      - name: Python tests (protocol, backend, simulation)
+        run: python -m pytest backend/tests lg_protocol simulation/tests -q
+
+      - name: C++ protocol codec host test
+        run: |
+          mkdir -p build
+          g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/common \
+            firmware/test/test_codec.cpp -o build/test_codec
+          ./build/test_codec
+
+      - name: End-to-end virtual demo
+        run: python scripts/demo.py --spawn --port 8015
+
+  android:
+    name: Android app (unit tests + debug APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Codec golden-vector unit tests
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Assemble debug APK
+        working-directory: android
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lightingale-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  firmware:
+    name: Firmware (PlatformIO builds)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install platformio
+
+      - name: Build dongle firmware
+        run: pio run -d firmware/dongle -e heltec_wifi_lora_32_V3
+
+      - name: Build relay firmware
+        run: |
+          cp firmware/relay/include/secrets.example.h firmware/relay/include/secrets.h
+          pio run -d firmware/relay -e heltec_wifi_lora_32_V3
