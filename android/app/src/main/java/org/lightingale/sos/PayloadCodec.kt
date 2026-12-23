@@ -59,7 +59,8 @@ object PayloadCodec {
         val mic = psk != null
         val needFlags = (need.code and 0x07) or ((people and 0x07) shl 3) or (if (mic) 1 shl 6 else 0)
 
-        val buf = ByteBuffer.allocate(24 + textRaw.size + if (mic) Protocol.MIC_BYTES else 0)
+        // The MIC is appended below; the authenticated body is header + text only.
+        val buf = ByteBuffer.allocate(24 + textRaw.size)
             .order(ByteOrder.LITTLE_ENDIAN)
         buf.put(makeHeader(Protocol.TYPE_SOS).toByte())
         buf.put(ttl.toByte())
