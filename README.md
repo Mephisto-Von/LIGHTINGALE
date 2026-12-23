@@ -39,7 +39,7 @@ fill the console with sample traffic. Both are labelled *simulated*.
 ## Tests and checks
 
 ```bash
-python -m pytest backend/tests lg_protocol simulation/tests -q   # 81 tests
+python -m pytest backend/tests lg_protocol simulation/tests -q   # 89 tests
 g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/common \
     firmware/test/test_codec.cpp -o build/test_codec.exe && ./build/test_codec.exe
 python scripts/demo.py --spawn --port 8015                       # end-to-end demo
@@ -53,13 +53,13 @@ Continuous checks run on every push in `.github/workflows/ci.yml` (GitHub Action
 
 | Part | Verified? | Notes |
 | --- | --- | --- |
-| Python protocol codec | Yes | 25 tests, byte-exact golden vectors |
+| Python protocol codec | Yes | 29 tests (98% line coverage), byte-exact golden vectors |
 | C++ protocol codec | Yes | Native host test with `g++`, all checks pass |
-| Backend API | Yes | 30 tests, plus live demo run |
+| Backend API | Yes | 34 tests (incl. webhook notifier + env config), plus live demo run |
 | Dashboard | Yes | Browser-checked: desktop and 390×844 phone width, live WebSocket, no console errors |
 | Simulation and charts | Yes | Model output only, clearly labelled |
 | Android app | **Built in CI** | Kotlin compile, 11 unit tests (incl. golden vectors) pass, debug APK assembled and uploaded as a workflow artifact; not yet installed on a physical phone |
-| Firmware (dongle, relay) | **Built in CI** | Both PlatformIO images compile; not yet flashed or tested on a real Heltec V3 / SX1262 board |
+| Firmware (dongle, relay) | **Built in CI** | Both PlatformIO images compile and are uploaded as workflow artifacts (`.bin`/`.elf`); not yet flashed or tested on a real Heltec V3 / SX1262 board |
 
 No field data exists yet. Every delivery, RSSI, SNR and latency number in
 `simulation/results/` and `docs/figures/` comes from the model

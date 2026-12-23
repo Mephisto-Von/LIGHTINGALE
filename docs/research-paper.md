@@ -89,7 +89,7 @@ documented in `docs/protocol.md`.
 
 Correctness is enforced by golden vectors: 8 frames, reproduced byte for byte by
 the Python, C++ and Kotlin encoders. The C++ codec is tested on the host with
-`g++`; the Python codec has 25 tests; the Kotlin unit tests (11, including the
+`g++`; the Python codec has 29 tests; the Kotlin unit tests (11, including the
 golden vectors) run in GitHub Actions CI as part of the Android build.
 
 ## 5. Method: link and mesh model

@@ -89,3 +89,19 @@ jobs:
         run: |
           cp firmware/relay/include/secrets.example.h firmware/relay/include/secrets.h
           pio run -d firmware/relay -e heltec_wifi_lora_32_V3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lightingale-dongle-firmware
+          path: |
+            firmware/dongle/.pio/build/heltec_wifi_lora_32_V3/firmware.bin
+            firmware/dongle/.pio/build/heltec_wifi_lora_32_V3/firmware.elf
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lightingale-relay-firmware
+          path: |
+            firmware/relay/.pio/build/heltec_wifi_lora_32_V3/firmware.bin
+            firmware/relay/.pio/build/heltec_wifi_lora_32_V3/firmware.elf
+          if-no-files-found: error

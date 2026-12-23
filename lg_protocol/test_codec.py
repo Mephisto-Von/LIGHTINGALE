@@ -368,3 +368,143 @@ def test_clean_text():
     clipped = clean_text(urdu)
     assert len(clipped.encode("utf-8")) <= MAX_TEXT_BYTES
     clipped.encode("utf-8")  # must remain valid UTF-8
+    # A cut that lands inside a multi-byte sequence yields an empty string.
+    assert clean_text("\u00e9", max_bytes=1) == ""
+
+
+def _sos_kwargs(**overrides):
+    base = dict(
+        msg_id=0x1234,
+        device_id=bytes.fromhex("a1b2c3"),
+        need=Need.MEDICAL,
+        latitude=31.4187,
+        longitude=64.0,
+        timestamp=1767225600,
+        battery=42,
+        accuracy=35,
+        people=1,
+        text="",
+    )
+    base.update(overrides)
+    return base
+
+
+def test_encode_sos_rejects_invalid_fields():
+    with pytest.raises(ProtocolError, match="ttl"):
+        encode_sos(**_sos_kwargs(ttl=256))
+    with pytest.raises(ProtocolError, match="unknown need code"):
+        encode_sos(**_sos_kwargs(need=99))
+    with pytest.raises(ProtocolError, match="msg_id"):
+        encode_sos(**_sos_kwargs(msg_id=0x10000))
+    with pytest.raises(ProtocolError, match="device_id must be exactly 3 bytes"):
+        encode_sos(**_sos_kwargs(device_id=b"\x01\x02"))
+    with pytest.raises(ProtocolError, match="latitude out of range"):
+        encode_sos(**_sos_kwargs(latitude=90.5))
+    with pytest.raises(ProtocolError, match="longitude out of range"):
+        encode_sos(**_sos_kwargs(longitude=-180.5))
+    with pytest.raises(ProtocolError, match="people"):
+        encode_sos(**_sos_kwargs(people=8))
+    with pytest.raises(ProtocolError, match="battery"):
+        encode_sos(**_sos_kwargs(battery=101))
+    with pytest.raises(ProtocolError, match="accuracy"):
+        encode_sos(**_sos_kwargs(accuracy=0x10000))
+    with pytest.raises(ProtocolError, match="timestamp"):
+        encode_sos(**_sos_kwargs(timestamp=2**32))
+    with pytest.raises(ProtocolError, match="text is 22 UTF-8 bytes"):
+        encode_sos(**_sos_kwargs(text="x" * 22))
+
+
+def test_decode_sos_rejects_malformed_frames():
+    frame = bytes.fromhex(VECTORS["sos_medical"])
+    with pytest.raises(ProtocolError, match="shorter than 24 bytes"):
+        decode_sos(frame[:23])
+
+    bad_version = bytearray(frame)
+    bad_version[0] = 0x01  # version 0, type SOS
+    with pytest.raises(ProtocolError, match="unsupported protocol version 0"):
+        decode_sos(bad_version)
+
+    wrong_type = bytearray(frame)
+    wrong_type[0] = (1 << 5) | int(FrameType.ACK)
+    with pytest.raises(ProtocolError, match="not an SOS frame"):
+        decode_sos(wrong_type)
+
+    reserved = bytearray(frame)
+    reserved[7] |= 0x80
+    with pytest.raises(ProtocolError, match="reserved need_flags"):
+        decode_sos(reserved)
+
+    bad_len = bytearray(frame[:24])
+    bad_len[23] = MAX_TEXT_BYTES + 1
+    with pytest.raises(ProtocolError, match="exceeds"):
+        decode_sos(bad_len)
+
+    bad_battery = bytearray(frame)
+    bad_battery[8] = 200
+    with pytest.raises(ProtocolError, match="battery percent out of range"):
+        decode_sos(bad_battery)
+
+    bad_lat = bytearray(frame)
+    bad_lat[13:17] = (900_000_001).to_bytes(4, "little", signed=True)
+    with pytest.raises(ProtocolError, match="latitude out of range"):
+        decode_sos(bad_lat)
+
+    bad_lon = bytearray(frame)
+    bad_lon[17:21] = (1_800_000_001).to_bytes(4, "little", signed=True)
+    with pytest.raises(ProtocolError, match="longitude out of range"):
+        decode_sos(bad_lon)
+
+    bad_utf8 = bytearray(encode_sos(**_sos_kwargs(text="a")))
+    bad_utf8[24] = 0xFF
+    with pytest.raises(ProtocolError, match="not valid UTF-8"):
+        decode_sos(bad_utf8)
+
+    bad_mic = bytearray(encode_sos(**_sos_kwargs(psk=PSK)))
+    bad_mic[-1] ^= 0xFF
+    with pytest.raises(ProtocolError, match="MIC verification failed"):
+        decode_sos(bad_mic, psk=PSK)
+
+
+def test_sos_mic_requirements():
+    plain = encode_sos(**_sos_kwargs(text="no mic"))
+    with_mic = encode_sos(**_sos_kwargs(text="with mic", psk=PSK))
+    assert len(with_mic) == 24 + len("with mic") + 4
+
+    decoded = decode_sos(with_mic, psk=PSK)
+    assert decoded.mic_present is True and decoded.mic_verified is True and decoded.text == "with mic"
+    assert decode_sos(with_mic, psk=PSK.encode()).mic_verified is True
+
+    with pytest.raises(ProtocolError, match="no PSK was supplied"):
+        decode_sos(with_mic)
+    with pytest.raises(ProtocolError, match="not authenticated"):
+        decode_sos(plain, psk=PSK, require_mic=True)
+    with pytest.raises(ProtocolError, match="no PSK was supplied"):
+        decode_any(with_mic)
+
+
+def test_ack_heartbeat_cancel_reject_invalid_frames():
+    ack = bytes.fromhex(VECTORS["ack_delivered"])
+    bad_ack_type = bytearray(ack)
+    bad_ack_type[0] = (1 << 5) | int(FrameType.SOS)
+    with pytest.raises(ProtocolError, match="not a v1 ACK"):
+        decode_ack(bad_ack_type)
+    bad_ack_status = bytearray(ack)
+    bad_ack_status[10] = 99
+    with pytest.raises(ProtocolError, match="unknown ACK status 99"):
+        decode_ack(bad_ack_status)
+
+    hb = bytes.fromhex(VECTORS["heartbeat"])
+    bad_hb_type = bytearray(hb)
+    bad_hb_type[0] = (1 << 5) | int(FrameType.SOS)
+    with pytest.raises(ProtocolError, match="not a v1 HEARTBEAT"):
+        decode_heartbeat(bad_hb_type)
+
+    cancel = bytes.fromhex(VECTORS["cancel"])
+    bad_cancel_type = bytearray(cancel)
+    bad_cancel_type[0] = (1 << 5) | int(FrameType.SOS)
+    with pytest.raises(ProtocolError, match="not a v1 CANCEL"):
+        decode_cancel(bad_cancel_type)
+    bad_cancel_reason = bytearray(cancel)
+    bad_cancel_reason[7] = 9
+    with pytest.raises(ProtocolError, match="unknown cancel reason 9"):
+        decode_cancel(bad_cancel_reason)
