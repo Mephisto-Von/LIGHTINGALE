@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
-import kotlin.math.rint
 
 /**
  * LIGHTINGALE v1 codec — pure Kotlin/JVM port of `lg_protocol/codec.py`.
@@ -69,8 +68,8 @@ object PayloadCodec {
         buf.put(needFlags.toByte())
         buf.put(battery.toByte())
         buf.putInt(timestamp.toInt())
-        buf.putInt(rint(latitude * Protocol.GNSS_SCALE).toInt())
-        buf.putInt(rint(longitude * Protocol.GNSS_SCALE).toInt())
+        buf.putInt(Math.rint(latitude * Protocol.GNSS_SCALE).toInt())
+        buf.putInt(Math.rint(longitude * Protocol.GNSS_SCALE).toInt())
         buf.putShort(accuracy.toShort())
         buf.put(textRaw.size.toByte())
         buf.put(textRaw)
