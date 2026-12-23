@@ -89,8 +89,8 @@ documented in `docs/protocol.md`.
 
 Correctness is enforced by golden vectors: 8 frames, reproduced byte for byte by
 the Python, C++ and Kotlin encoders. The C++ codec is tested on the host with
-`g++`; the Python codec has 25 tests; the Kotlin test exists but has not been run
-because no Android toolchain was available on the build machine.
+`g++`; the Python codec has 25 tests; the Kotlin unit tests (11, including the
+golden vectors) run in GitHub Actions CI as part of the Android build.
 
 ## 5. Method: link and mesh model
 
@@ -200,8 +200,9 @@ model comparison clearly labelled.
 - No interference, no terrain diffraction, no antenna detuning.
 - The mesh model spreads events uniformly; real rescues cluster in space and
   time, which will produce worse contention.
-- The Android and firmware code were not compiled or run on hardware in this
-  phase; the protocol logic is tested, the radio drivers are not.
+- The Android app, dongle and relay firmware compile (and the Android codec
+  tests pass) in CI, but none of them has been exercised on hardware in this
+  phase; the protocol logic is tested, the radio drivers and BLE link are not.
 
 ## 9. Conclusion and future work
 

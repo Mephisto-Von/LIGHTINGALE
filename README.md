@@ -1,5 +1,7 @@
 # LIGHTINGALE
 
+[![CI](https://github.com/Mephisto-Von/LIGHTINGALE/actions/workflows/ci.yml/badge.svg)](https://github.com/Mephisto-Von/LIGHTINGALE/actions/workflows/ci.yml)
+
 **L**ocation · **I**nstant · **G**lobal **H**elp · **T**ransmission · **I**ntegrated
 **N**etwork · **G**lobal **A**ssistance · **L**ink · **E**mergency
 
@@ -19,7 +21,7 @@ No cellular network, no internet on the phone, no internet at the sender.
 | `firmware/` | ESP32 + SX1262 firmware: shared C++ codec, `dongle/`, `relay/`, native host test |
 | `backend/` | FastAPI relay endpoint, SQLite store, WebSocket feed, CSV export |
 | `dashboard/` | Offline rescue operations console (plain HTML/CSS/JS, no build step) |
-| `android/` | Kotlin + Compose SOS app (source only; see build status) |
+| `android/` | Kotlin + Compose SOS app (built and unit-tested in CI; see build status) |
 | `simulation/` | Link, range and mesh models, charts, field-data importer |
 | `scripts/demo.py` | End-to-end virtual demo and smoke test |
 | `docs/` | Architecture, protocol tables, BOM, field test, pilot, paper draft |
@@ -47,15 +49,17 @@ python simulation/mesh_sim.py                                    # mesh model + 
 
 ## Status: what is verified and what is not
 
-| Part | Verified here? | Notes |
+Continuous checks run on every push in `.github/workflows/ci.yml` (GitHub Actions):
+
+| Part | Verified? | Notes |
 | --- | --- | --- |
 | Python protocol codec | Yes | 25 tests, byte-exact golden vectors |
 | C++ protocol codec | Yes | Native host test with `g++`, all checks pass |
-| Backend API | Yes | 37 tests, plus live demo run |
+| Backend API | Yes | 30 tests, plus live demo run |
 | Dashboard | Yes | Browser-checked: desktop and 390×844 phone width, live WebSocket, no console errors |
 | Simulation and charts | Yes | Model output only, clearly labelled |
-| Firmware (dongle, relay) | **No compile** | No PlatformIO toolchain on the build machine; source is written against pinned library sources |
-| Android app | **No compile** | No JDK or Android SDK; the codec unit test has not been run |
+| Android app | **Built in CI** | Kotlin compile, 11 unit tests (incl. golden vectors) pass, debug APK assembled and uploaded as a workflow artifact; not yet installed on a physical phone |
+| Firmware (dongle, relay) | **Built in CI** | Both PlatformIO images compile; not yet flashed or tested on a real Heltec V3 / SX1262 board |
 
 No field data exists yet. Every delivery, RSSI, SNR and latency number in
 `simulation/results/` and `docs/figures/` comes from the model

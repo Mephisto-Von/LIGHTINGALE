@@ -35,12 +35,12 @@ pio run -e heltec_wifi_lora_32_V3
 Pinned dependencies: `platform = espressif32@^6.9.0` (Arduino-ESP32 2.0.x),
 `jgromes/RadioLib@~7.8.1`, `olikraus/U8g2@^2.35.30`.
 
-> **Build status:** neither image has been compiled or flashed in the
-> environment that produced this repository (no PlatformIO / hardware). The
-> codec is host-tested; the RadioLib 7.8.1, Arduino-ESP32 2.0.17 BLE/WiFi/
-> HTTPClient calls used here were checked against the pinned library headers.
-> Expect normal first-bring-up work (antenna, battery polarity, TCXO revision,
-> OLED address on clone boards) when flashing real hardware.
+> **Build status:** both images compile in the `Firmware (PlatformIO builds)`
+> GitHub Actions CI job (`pio run -d firmware/dongle|relay -e heltec_wifi_lora_32_V3`).
+> They have **not** been flashed or tested on real Heltec V3 / SX1262 boards
+> yet. The codec is host-tested with `g++`; expect normal first-bring-up work
+> (antenna, battery polarity, TCXO revision, OLED address on clone boards)
+> when flashing real hardware.
 
 ## Board map (Heltec V3)
 

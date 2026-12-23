@@ -9,10 +9,16 @@ Bluetooth and GPS on.
 
 ## Build status
 
-**This source has not been compiled.** The build machine has no JDK, Android SDK
-or Gradle, so no APK was produced and nothing was installed on a phone. The
-codec logic is covered by a unit test that matches the shared golden vectors,
-but that test also has not been run. Build it yourself with the steps below.
+**Built and unit-tested in GitHub Actions CI** (`.github/workflows/ci.yml`,
+`Android app (unit tests + debug APK)` job):
+- `./gradlew :app:testDebugUnitTest` — 11 tests pass, including the golden-vector
+  parity checks against `../lg_protocol/vectors.json`.
+- `./gradlew :app:assembleDebug` — debug APK assembled and uploaded as the
+  `lightingale-debug-apk` workflow artifact.
+
+The APK has not yet been installed on a physical phone or exercised against a
+real dongle; radio/BLE bring-up on hardware is still to do. Build it yourself
+with the steps below (same commands the CI job runs).
 
 ## Build
 

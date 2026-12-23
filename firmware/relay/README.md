@@ -30,10 +30,11 @@ pio run -e heltec_wifi_lora_32_V3 -t upload
 pio device monitor -b 115200
 ```
 
-> **Build status:** not compiled or flashed here (no PlatformIO toolchain /
-> hardware in the authoring environment). RadioLib 7.8.1, Arduino-ESP32 2.0.17
-> (espressif32 6.9.0) and HTTPClient APIs were checked against the pinned
-> sources; the wire codec is host-tested in `firmware/test/test_codec.cpp`.
+> **Build status:** compiled successfully in GitHub Actions CI
+> (`Firmware (PlatformIO builds)` job, with `secrets.example.h` copied to
+> `secrets.h`). **Not yet flashed or tested on hardware.** RadioLib 7.8.1,
+> Arduino-ESP32 2.0.17 (espressif32 6.9.0) and HTTPClient APIs are exercised by
+> the build; the wire codec is host-tested in `firmware/test/test_codec.cpp`.
 
 ## Behaviour
 

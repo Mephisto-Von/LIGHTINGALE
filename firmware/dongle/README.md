@@ -22,12 +22,11 @@ Dependencies are pinned in `platformio.ini`: `jgromes/RadioLib@~7.8.1`
 (7.8.x API with `ConfigLoRa_t`; do not bump to 8.x without updating `main.cpp`)
 and `olikraus/U8g2` for the OLED.
 
-> **Build status:** this firmware has not been compiled or flashed in the
-> environment that produced the repository (no PlatformIO toolchain / board
-> available). The protocol bytes and the LoRa profile are covered by host tests
-> (`firmware/test/test_codec.cpp`, `lg_protocol/test_codec.py`); the RadioLib
-> and BLE calls were checked against the pinned library sources, but treat
-> first hardware bring-up as a bring-up task.
+> **Build status:** compiled successfully in GitHub Actions CI
+> (`Firmware (PlatformIO builds)` job, PlatformIO + pinned RadioLib 7.8.1 /
+> U8g2). **Not yet flashed or tested on hardware.** The protocol bytes and
+> LoRa profile are covered by host tests (`firmware/test/test_codec.cpp`,
+> `lg_protocol/test_codec.py`); treat first hardware bring-up as a bring-up task.
 
 ## What it does
 
